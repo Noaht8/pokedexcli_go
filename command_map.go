@@ -17,7 +17,7 @@ type LocationAreasRes struct {
 	} `json:"results"`
 }
 
-func commandMap(cfg *config) error {
+func commandMap(cfg *config, args ...string) error {
 
 	url := "https://pokeapi.co/api/v2/location-area/"
 
