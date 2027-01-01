@@ -25,26 +25,41 @@ func commandMap(cfg *config) error {
 		url = *cfg.Next
 	}
 
-	res, err := http.Get(url)
-	if err != nil {
-		fmt.Println("Error making request:", err)
-		return err
-	}
-	defer res.Body.Close()
+	// 1. Check the cache first
+	body, ok := cfg.cache.Get(url)
 
-	// 1. Read the raw JSON bytes from the response body
-	body, err := io.ReadAll(res.Body)
-	if err != nil {
-		fmt.Println("Error reading body:", err)
-		return err
+	if ok {
+		fmt.Println("cache hit:", url) // temporary
+	} else {
+		fmt.Println("request:", url) // temporary
+
+		res, err := http.Get(url)
+		if err != nil {
+			return fmt.Errorf("making request: %w", err)
+		}
+		defer res.Body.Close()
+
+		if res.StatusCode < 200 || res.StatusCode > 299 {
+			return fmt.Errorf("request failed: %s", res.Status)
+		}
+
+		body, err = io.ReadAll(res.Body)
+		if err != nil {
+			return fmt.Errorf("reading body: %w", err)
+		}
+
+
 	}
 
 	// 2. Parse (unmarshal) the JSON bytes into the Go struct
 	var locationRes LocationAreasRes
-	err = json.Unmarshal(body, &locationRes)
-	if err != nil {
-		fmt.Println("Error unmarshaling JSON:", err)
-		return err
+	if err := json.Unmarshal(body, &locationRes); err != nil {
+		return fmt.Errorf("decoding JSON: %w", err)
+	}
+
+	// Cache only after a successful request and decode
+	if !ok {
+		cfg.cache.Add(url, body)
 	}
 
 	// Save for the next call

@@ -5,12 +5,15 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/Noaht8/pokedexcli_go/pokecache"
 )
 
 type config struct {
 	commands map[string]cliCommand
 	Next     *string
 	Previous *string
+	cache    *pokecache.Cache
 }
 
 func startRepl(cfg *config) {
