@@ -1,6 +1,9 @@
 package pokecache
 
-import "testing"
+import (
+	"testing"
+	"time"
+)
 
 func TestCache(t *testing.T) {
 
@@ -36,7 +39,7 @@ func TestCache(t *testing.T) {
 		},
 	}
 
-	cache := NewCache()
+	cache := NewCache(time.Minute)
 
 	// Add everything first, so all keys share the same cache
 	for _, c := range cases {
@@ -56,4 +59,31 @@ func TestCache(t *testing.T) {
 			t.Errorf("Get(%q) = %q, want %q", c.key, actual, c.expected)
 		}
 	}
+}
+
+
+func TestFreshEntryStays(t *testing.T) {
+	cache := NewCache(time.Minute)
+	cache.Add("pikachu", []byte("electric"))
+
+	if _, ok := cache.Get("pikachu"); !ok {
+		t.Errorf("expected fresh entry to be available")
+	}
+}
+
+func TestOldEntryIsReaped(t *testing.T) {
+	const interval = 10 * time.Millisecond
+	cache := NewCache(interval)
+	cache.Add("pikachu", []byte("electric"))
+
+	// Poll instead of sleeping once, since ticks can run late
+	deadline := time.Now().Add(time.Second)
+	for time.Now().Before(deadline) {
+		if _, ok := cache.Get("pikachu"); !ok {
+			return // removed, so the test passes
+		}
+		time.Sleep(interval)
+	}
+
+	t.Errorf("expected old entry to be removed")
 }
