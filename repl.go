@@ -14,6 +14,7 @@ type config struct {
 	Next     *string
 	Previous *string
 	cache    *pokecache.Cache
+	pokedex  map[string]Pokemon
 }
 
 func startRepl(cfg *config) {
@@ -56,14 +57,14 @@ type cliCommand struct {
 func getCommands() map[string]cliCommand {
 	return map[string]cliCommand{
 		"help": {
-			name:        "help",
+			name: "help",
 			description: "Displays a help message",
-			callback:    commandHelp,
+			callback: commandHelp,
 		},
 		"exit": {
-			name:        "exit",
+			name: "exit",
 			description: "Exit the Pokedex",
-			callback:    commandExit,
+			callback: commandExit,
 		},
 		"map": {
 			name: "map",
@@ -79,6 +80,11 @@ func getCommands() map[string]cliCommand {
 			name: "explore",
 			description: "Lists the Pokemon in a location area",
 			callback: commandExplore,
+		},
+		"catch": {
+			name: "catch",
+			description: "Try to catch a Pokemon",
+			callback: commandCatch,
 		},
 	}
 }
