@@ -16,6 +16,7 @@ type config struct {
 	Previous *string
 	pokedex  map[string]pokeapi.Pokemon
 	roll     func(n int) int
+	savePath string
 }
 
 func startRepl(cfg *config) {
