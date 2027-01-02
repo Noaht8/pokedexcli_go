@@ -6,22 +6,25 @@ import (
 	"os"
 	"strings"
 
-	"github.com/Noaht8/pokedexcli_go/pokecache"
+	"github.com/Noaht8/pokedexcli_go/internal/pokeapi"
 )
 
 type config struct {
 	commands map[string]cliCommand
+	client   *pokeapi.Client
 	Next     *string
 	Previous *string
-	cache    *pokecache.Cache
-	pokedex  map[string]Pokemon
+	pokedex  map[string]pokeapi.Pokemon
+	roll     func(n int) int
 }
 
 func startRepl(cfg *config) {
 	reader := bufio.NewScanner(os.Stdin)
 	for {
 		fmt.Print("Pokedex > ")
-		reader.Scan()
+		if !reader.Scan() {
+			return // end of input
+		}
 
 		words := cleanInput(reader.Text())
 		if len(words) == 0 {
@@ -57,45 +60,44 @@ type cliCommand struct {
 func getCommands() map[string]cliCommand {
 	return map[string]cliCommand{
 		"help": {
-			name: "help",
+			name:        "help",
 			description: "Displays a help message",
-			callback: commandHelp,
+			callback:    commandHelp,
 		},
 		"exit": {
-			name: "exit",
+			name:        "exit",
 			description: "Exit the Pokedex",
-			callback: commandExit,
+			callback:    commandExit,
 		},
 		"map": {
-			name: "map",
+			name:        "map",
 			description: "Displays the names of 20 location areas in the Pokemon world",
-			callback: commandMap,
+			callback:    commandMap,
 		},
 		"mapb": {
-			name: "mapb",
+			name:        "mapb",
 			description: "Displays the previous 20 locations. It's a way to go back",
-			callback: commandMapb,
+			callback:    commandMapb,
 		},
 		"explore": {
-			name: "explore",
+			name:        "explore",
 			description: "Lists the Pokemon in a location area",
-			callback: commandExplore,
+			callback:    commandExplore,
 		},
 		"catch": {
-			name: "catch",
+			name:        "catch",
 			description: "Try to catch a Pokemon",
-			callback: commandCatch,
+			callback:    commandCatch,
 		},
 		"inspect": {
-			name: "inspect",
+			name:        "inspect",
 			description: "Show details of a caught Pokemon",
-			callback: commandInspect,
+			callback:    commandInspect,
 		},
 		"pokedex": {
-			name: "pokedex",
+			name:        "pokedex",
 			description: "List all the Pokemon you've caught",
-			callback: commandPokedex,
+			callback:    commandPokedex,
 		},
 	}
 }
-
