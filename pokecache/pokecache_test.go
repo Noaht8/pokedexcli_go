@@ -61,7 +61,6 @@ func TestCache(t *testing.T) {
 	}
 }
 
-
 func TestFreshEntryStays(t *testing.T) {
 	cache := NewCache(time.Minute)
 	cache.Add("pikachu", []byte("electric"))

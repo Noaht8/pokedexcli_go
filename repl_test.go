@@ -7,7 +7,6 @@ import (
 	"github.com/Noaht8/pokedexcli_go/pokecache"
 )
 
-
 func TestAddGet(t *testing.T) {
 	cases := []struct {
 		key      string
@@ -37,6 +36,3 @@ func TestAddGet(t *testing.T) {
 		}
 	}
 }
-
-
-
