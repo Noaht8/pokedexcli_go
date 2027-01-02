@@ -30,5 +30,5 @@ func commandCatch(cfg *config, args ...string) error {
 
 	fmt.Printf("%s was caught!\n", name)
 	cfg.pokedex[pokemon.Name] = pokemon
-	return nil
+	return savePokedex(cfg.savePath, cfg.pokedex)
 }
